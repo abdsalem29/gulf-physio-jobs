@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 from pathlib import Path
 
 from . import email_report
@@ -23,6 +24,8 @@ def main() -> None:
     pb = sub.add_parser("publish", help="write the latest report as static JSON the app can read (GitHub mode)")
     pb.add_argument("out_dir")
     args = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
     s = get_settings()
     storage = Storage(s.database_path)
