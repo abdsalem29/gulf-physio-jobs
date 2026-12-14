@@ -68,3 +68,24 @@ def is_physiology(text: str) -> bool:
     if not text or not _PHYSIO.search(text):
         return False
     return not _NON_MEDICAL.search(text)
+
+
+# A job board page often mentions "physiology" only in a sidebar, a search box or "related jobs".
+# So outside the title we need physiology tied to the post itself ("Department of Physiology",
+# "Assistant Professor in Medical Physiology", "قسم علم وظائف الأعضاء").
+_AR_PHYSIO = "|".join(re.escape(k) for k in PHYSIOLOGY_KEYWORDS_AR)
+_PHYSIO_POST = re.compile(
+    r"\b(?:department|dept\.?|division|unit|discipline|section|chair|professor(?:ship)?|lecturer|faculty|"
+    r"position|post|vacancy|vacancies|teach(?:ing)?|speciali[sz](?:ation|ty)|field)\s+(?:of|in)\s+"
+    r"(?:[a-z&,-]+\s+){0,3}physiolog"
+    r"|physiolog\w*\s+(?:department|dept\b|division|unit|discipline|section|faculty|position|post)"
+    r"|(?:قسم|تخصص|شعبة|وحدة)\s+(?:" + _AR_PHYSIO + r"|علم\s+(?:" + _AR_PHYSIO + r"))",
+    _I,
+)
+
+
+def is_physiology_post(title: str, body: str) -> bool:
+    """Strict check that the advert itself is a Physiology post, not a page that merely mentions it."""
+    if is_physiology(title or ""):
+        return True
+    return bool(body) and bool(_PHYSIO_POST.search(body)) and not _NON_MEDICAL.search(body)

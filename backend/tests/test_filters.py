@@ -81,3 +81,19 @@ def test_estimated_salary_flagged():
     job = evaluate(_listing("Professor of Physiology", "Muscat, Oman. Competitive tax-free package.",
                             inst="Sultan Qaboos University", country="OM"), FX, SCALES, SETTINGS)
     assert job is not None and job.salary.estimated and job.country == "OM"
+
+
+def test_physiology_post_is_strict():
+    from app.ranks import is_physiology_post
+    # Sidebar / related-jobs mention only: rejected
+    assert not is_physiology_post(
+        "Psychology Professor, Tenured/Tenure Track, Open-Rank",
+        "NYU Abu Dhabi seeks a psychologist.\nRelated jobs\nLecturer, Physiology - Some University",
+    )
+    assert not is_physiology_post("Professor of Computer Engineering", "Search jobs: physiology, anatomy")
+    # Genuine posts: accepted
+    assert is_physiology_post("Assistant Professor of Physiology", "")
+    assert is_physiology_post("Faculty Positions - College of Medicine",
+                              "The Department of Physiology invites applications for Associate Professor")
+    assert is_physiology_post("Faculty vacancy", "Assistant Professor in Medical Physiology, College of Medicine")
+    assert is_physiology_post("وظائف أعضاء هيئة التدريس", "يعلن قسم علم وظائف الأعضاء عن حاجته إلى أستاذ مشارك")

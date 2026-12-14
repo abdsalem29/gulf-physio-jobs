@@ -15,7 +15,7 @@ from . import extract
 from .config import Settings
 from .fx import fetch_rates, to_jod
 from .models import Fx, Job, Report
-from .ranks import classify, is_physiology
+from .ranks import classify, is_physiology, is_physiology_post
 from .salary import SalaryScales, parse_salary
 from .scrapers.base import GenericScraper, RawListing, SourceConfig
 from .scrapers.manual import load_manual
@@ -34,8 +34,7 @@ def job_id(listing: RawListing) -> str:
 
 def evaluate(listing: RawListing, fx: Fx, scales: SalaryScales, settings: Settings) -> Job | None:
     """Apply every filter to one listing; return a Job or None if it is excluded."""
-    blob = f"{listing.title}\n{listing.body}"
-    if not is_physiology(blob):
+    if not is_physiology_post(listing.title, listing.body):
         return None
     # Rank must be in the title (or, failing that, in the first lines of the advert).
     ranks = classify(listing.title) or classify("\n".join(listing.body.splitlines()[:15]))
